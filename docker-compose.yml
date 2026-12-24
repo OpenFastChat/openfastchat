@@ -1,6 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Bart van de Lint <bart@vandelint.net>
 # SPDX-License-Identifier: AGPL-3.0-only
 
+x-logging: &capped-logging
+  driver: json-file
+  options:
+    max-size: 10m # per log file
+    max-file: "3" # files kept per container
+
 services:
   app:
     build: .
@@ -22,6 +28,7 @@ services:
     volumes:
       - ofc_data:/data
     restart: unless-stopped
+    logging: *capped-logging
 
   db:
     image: pgvector/pgvector:pg16
@@ -39,6 +46,7 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    logging: *capped-logging
 
 volumes:
   ofc_data:
